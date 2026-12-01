@@ -128,8 +128,8 @@ public class RemoteAdminCommand {
     // return output string rather than printing it
     protected String output;
     private Map<String, String> attrs;
-    private boolean doUpload = false;
-    private boolean addedUploadOption = false;
+    private boolean doUpload;
+    private boolean addedUploadOption;
     private Payload.Outbound outboundPayload;
     private String usage;
     private File fileOutputDir;
@@ -145,15 +145,15 @@ public class RemoteAdminCommand {
     protected char[] password;
     protected Logger logger;
     protected String scope;
-    protected String authToken = null;
-    protected boolean prohibitDirectoryUploads = false;
+    protected String authToken;
+    protected boolean prohibitDirectoryUploads;
 
     // executeCommand parameters
     protected ParameterMap options;
     protected List<String> operands;
 
     private CommandModel commandModel;
-    private boolean commandModelFromCache = false;
+    private boolean commandModelFromCache;
     private StringBuilder metadataErrors; // XXX
     private int readTimeout = defaultReadTimeout;
     private int connectTimeout = -1;
@@ -567,7 +567,13 @@ public class RemoteAdminCommand {
                     if (inboundPayload == null) {
                         throw new IOException(strings.get("NoPayloadSupport", responseContentType));
                     }
-                    PayloadFilesManager downloadedFilesMgr = new PayloadFilesManager.Perm(fileOutputDir, null,
+                    /*
+                     * Unconfined: the DAS echoes back, as file-xfer-root,
+                     * local paths the user asked for (e.g. deploy --retrieve
+                     * <dir>, generate-client --outputDir <dir>), which need
+                     * not be under fileOutputDir.
+                     */
+                    PayloadFilesManager downloadedFilesMgr = PayloadFilesManager.Perm.unconfined(fileOutputDir, null,
                         reportStream -> {
                             int responseCode = urlConnection.getResponseCode();
                             Charset charset = HttpParser.getCharsetFromHeader(responseContentType);

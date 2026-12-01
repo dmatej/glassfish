@@ -6,14 +6,16 @@ on:
     paths:
     - 'docs/**'
     - '.github/workflows/build-docs.yml'
+env:
+  MAVEN_ARGS: ''
 jobs:
   build:
     runs-on: ubuntu-24.04
     name: Build of AsciiDoc Documentation
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up JDK
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -22,9 +24,8 @@ jobs:
       run: |
         mvn -B -e -ntp install -pl :glassfish-qa-config,:glassfish-jul-extension -am
         mvn -B -e -ntp clean install -f docs
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: docs-pdfs
         path: docs/distribution/target/classes/*.pdf
         retention-days: 7
-

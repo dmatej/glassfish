@@ -23,16 +23,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.glassfish.main.tests.application-tests</groupId>
-        <artifactId>application-tests</artifactId>
+        <groupId>org.glassfish.main.tests</groupId>
+        <artifactId>application-tests-individual</artifactId>
         <version>8.0.6-SNAPSHOT</version>
     </parent>
 
     <groupId>org.glassfish.main.tests.security</groupId>
-    <artifactId>security</artifactId>
+    <artifactId>security-tests</artifactId>
     <packaging>pom</packaging>
 
-    <name>Application Tests: Parent</name>
+    <name>Individual Application Tests: Security Parent</name>
 
     <modules>
         <module>policy-retranslate</module>

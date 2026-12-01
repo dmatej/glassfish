@@ -196,12 +196,12 @@ public final class RealmAdapter extends RealmBase implements RealmInitializer, P
      */
     protected volatile WebSecurityManager webSecurityManager;
 
-    protected boolean isCurrentURIincluded = false;
+    protected boolean isCurrentURIincluded;
     /*
      * the following fields are used to implement a bypass of FBL related targets
      */
     protected final ReadWriteLock rwLock = new ReentrantReadWriteLock();
-    private boolean contextEvaluated = false;
+    private boolean contextEvaluated;
     private String loginPage;
     private String errorPage;
     private final static SecurityConstraint[] emptyConstraints = new SecurityConstraint[] {};
@@ -1191,8 +1191,10 @@ public final class RealmAdapter extends RealmBase implements RealmInitializer, P
     }
 
     private String getResourceName(String uri, String contextPath) {
-        if (contextPath.length() < uri.length()) {
-            return uri.substring(contextPath.length());
+        int contextPathLength = contextPath == null ? 0 : contextPath.length();
+        int uriLength = uri == null ? 0 : uri.length();
+        if (uri != null && contextPathLength < uriLength) {
+            return uri.substring(contextPathLength);
         }
         return "";
     }
@@ -1676,8 +1678,8 @@ public final class RealmAdapter extends RealmBase implements RealmInitializer, P
 
     private static class HttpMessageInfo implements MessageInfo {
 
-        private Object request = null;
-        private Object response = null;
+        private Object request;
+        private Object response;
         private final Map map = new HashMap();
 
         HttpMessageInfo() {

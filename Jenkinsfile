@@ -69,10 +69,17 @@ def ant_light_jobs = [
     "batch_all"
 ]
 
+// jdbc-tests are not here, they need docker - they are executed just
+// on GitHub Actions (implicitly via .github/workflows/build-linux.yml)
 def mvn_jobs = [
     "admin-tests-parent",
     "application-tests",
-    "embedded-tests"
+    "application-tests-individual",
+    "embedded-tests",
+    "tck-microprofile-config",
+    "tck-microprofile-health",
+    "tck-microprofile-jwt",
+    "tck-microprofile-rest-client"
 ]
 
 def podYamlConfigurationTemplate = """
@@ -113,8 +120,10 @@ spec:
     env:
     - name: "HOME"
       value: "/home/jenkins"
+    - name: "MAVEN_ARGS"
+      value: "${additionalMvnArgs}"
     - name: "MAVEN_OPTS"
-      value: "-Duser.home=/home/jenkins -Xms1g -Xmx1g -Xss512k -XX:MaxGCPauseMillis=200 -XX:+UseShenandoahGC -XX:+UseStringDeduplication ${additionalMvnArgs}"
+      value: "-Duser.home=/home/jenkins -Xms1g -Xmx1g -Xss512k -XX:MaxGCPauseMillis=200 -XX:+UseShenandoahGC -XX:+UseStringDeduplication"
     - name: "ANT_HOME"
       value: "${antHome}"
     - name: "ANT_VERSION"
@@ -479,7 +488,7 @@ def generateMvnTestPod(job, label, command) {
 }
 
 def generateMvnTestPod(job, label) {
-   return generateMvnTestPod(job, label, "mvn -V -B -e -ntp clean verify -pl :${job} -amd")
+   return generateMvnTestPod(job, label, "mvn -V -B -e -ntp clean verify -Ptck -pl :${job} -amd")
 }
 
 pipeline {
